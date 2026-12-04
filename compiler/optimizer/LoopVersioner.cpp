@@ -1336,7 +1336,8 @@ bool TR_LoopVersioner::detectInvariantConditionals(TR_RegionStructure *whileLoop
             TR::Block *nextBlock = nextTree->getData()->getEnclosingBlock();
             TR::Block *targetBlock = node->getBranchDestination()->getNode()->getBlock();
 
-            if (nextBlock->getEdge(targetBlock)->getFrequency() <= MAX_COLD_BLOCK_COUNT + 1
+            int32_t takenEdgeFreq = nextBlock->getEdge(targetBlock)->getFrequency();
+            if ((takenEdgeFreq <= MAX_COLD_BLOCK_COUNT + 1 || takenEdgeFreq * 100 <= nextBlock->getFrequency())
                 && nextBlock->getFrequency() >= HIGH_FREQ_THRESHOLD
                 && static_cast<double>(nextBlock->getNextBlock()->getFrequency()) / nextBlock->getFrequency() >= 0.8) {
                 logprintf(trace(), log, "node %p is highly biased\n", node);
